@@ -7,6 +7,7 @@ import { useToastStore } from '@/stores/toastStore'
 import { useAuthStore } from '@/stores/authStore'
 import { usePatientStore } from '@/stores/patientStore'
 import { addMeasurements } from '@/db/localDb'
+import { track } from '@/utils/telemetry'
 
 export default function ExcelImportCard() {
   const toast = useToastStore()
@@ -42,6 +43,7 @@ export default function ExcelImportCard() {
       }))
 
       await addMeasurements(payload)
+      track('excel_import', { count: payload.length })
       toast.push({ level: 'success', title: '导入成功', detail: `共 ${payload.length} 条` })
       setLast({ total: payload.length, accepted: payload.length })
     } catch (e) {
@@ -62,6 +64,7 @@ export default function ExcelImportCard() {
           <Button
             variant="ghost"
             onClick={() => {
+              track('excel_template_download')
               const csv =
                 'measured_at,metric_code,metric_value,unit,note\n' +
                 `${new Date().toISOString()},bp_systolic,135,mmHg,早晨\n` +
@@ -78,7 +81,7 @@ export default function ExcelImportCard() {
           >
             下载模板
           </Button>
-          <label className="inline-flex cursor-pointer">
+          <label className="inline-flex cursor-pointer" aria-label="上传Excel或CSV文件">
             <input
               type="file"
               accept=".xlsx,.xls,.csv"
@@ -98,10 +101,10 @@ export default function ExcelImportCard() {
         </div>
       </div>
 
-      <div className="mt-3 rounded-2xl border border-zinc-200 bg-zinc-50 p-3 text-xs text-zinc-700">
+      <div className="mt-3 rounded-2xl border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-700">
         推荐格式（首行表头）：measured_at, metric_code, metric_value, unit, note
       </div>
-      {last ? <div className="mt-3 text-xs text-zinc-600">最近一次：{last.accepted}/{last.total} 条</div> : null}
+      {last ? <div className="mt-3 text-sm text-zinc-600">最近一次：{last.accepted}/{last.total} 条</div> : null}
     </Card>
   )
 }

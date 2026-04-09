@@ -9,6 +9,7 @@ import { useToastStore } from '@/stores/toastStore'
 import type { MetricCode } from '@/types'
 import { checkInstantAlert, metricMeta } from '@/utils/metrics'
 import { addMeasurements } from '@/db/localDb'
+import { track } from '@/utils/telemetry'
 
 type BgPoint = Exclude<MetricCode, 'bp_systolic' | 'bp_diastolic' | 'hr'>
 
@@ -73,6 +74,8 @@ export default function MetricEntryCard() {
 
     await addMeasurements(payload)
 
+    track('entry_submit', { mode, count: rows.length })
+
     const msg = rows.map((r) => checkInstantAlert(r)).filter(Boolean).join('；')
     toast.push({ level: msg ? 'warning' : 'success', title: msg ? `已记录（注意：${msg}）` : '已记录' })
     setSys('')
@@ -100,30 +103,57 @@ export default function MetricEntryCard() {
 
       <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
         <div>
-          <div className="text-xs font-medium text-zinc-700">测量时间</div>
-          <Input type="datetime-local" value={measuredAt} onChange={(e) => setMeasuredAt(e.target.value)} />
+          <label className="text-sm font-medium text-zinc-700" htmlFor="metric_measured_at">
+            测量时间
+          </label>
+          <Input
+            id="metric_measured_at"
+            type="datetime-local"
+            value={measuredAt}
+            onChange={(e) => setMeasuredAt(e.target.value)}
+          />
         </div>
 
         {mode === 'bp' ? (
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <div className="text-xs font-medium text-zinc-700">收缩压</div>
-              <Input inputMode="numeric" placeholder="如 135" value={sys} onChange={(e) => setSys(e.target.value)} />
+              <label className="text-sm font-medium text-zinc-700" htmlFor="metric_bp_sys">
+                收缩压
+              </label>
+              <Input
+                id="metric_bp_sys"
+                inputMode="numeric"
+                placeholder="如 135"
+                value={sys}
+                onChange={(e) => setSys(e.target.value)}
+              />
             </div>
             <div>
-              <div className="text-xs font-medium text-zinc-700">舒张压</div>
-              <Input inputMode="numeric" placeholder="如 72" value={dia} onChange={(e) => setDia(e.target.value)} />
+              <label className="text-sm font-medium text-zinc-700" htmlFor="metric_bp_dia">
+                舒张压
+              </label>
+              <Input
+                id="metric_bp_dia"
+                inputMode="numeric"
+                placeholder="如 72"
+                value={dia}
+                onChange={(e) => setDia(e.target.value)}
+              />
             </div>
             <div>
-              <div className="text-xs font-medium text-zinc-700">心率</div>
-              <Input inputMode="numeric" placeholder="可选" value={hr} onChange={(e) => setHr(e.target.value)} />
+              <label className="text-sm font-medium text-zinc-700" htmlFor="metric_hr">
+                心率
+              </label>
+              <Input id="metric_hr" inputMode="numeric" placeholder="可选" value={hr} onChange={(e) => setHr(e.target.value)} />
             </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
             <div>
-              <div className="text-xs font-medium text-zinc-700">时点</div>
-              <Select value={bgPoint} onChange={(e) => setBgPoint(e.target.value as BgPoint)}>
+              <label className="text-sm font-medium text-zinc-700" htmlFor="metric_bg_point">
+                时点
+              </label>
+              <Select id="metric_bg_point" value={bgPoint} onChange={(e) => setBgPoint(e.target.value as BgPoint)}>
                 <option value="bg_fasting">空腹</option>
                 <option value="bg_post_breakfast_2h">早餐后2h</option>
                 <option value="bg_post_lunch_2h">午餐后2h</option>
@@ -132,8 +162,16 @@ export default function MetricEntryCard() {
               </Select>
             </div>
             <div>
-              <div className="text-xs font-medium text-zinc-700">数值（mmol/L）</div>
-              <Input inputMode="decimal" placeholder="如 9.8" value={bgValue} onChange={(e) => setBgValue(e.target.value)} />
+              <label className="text-sm font-medium text-zinc-700" htmlFor="metric_bg_value">
+                数值（mmol/L）
+              </label>
+              <Input
+                id="metric_bg_value"
+                inputMode="decimal"
+                placeholder="如 9.8"
+                value={bgValue}
+                onChange={(e) => setBgValue(e.target.value)}
+              />
             </div>
           </div>
         )}

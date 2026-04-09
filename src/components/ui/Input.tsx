@@ -5,11 +5,10 @@ export default function Input({ className, ...props }: InputHTMLAttributes<HTMLI
   return (
     <input
       className={cn(
-        'h-11 w-full rounded-xl border border-zinc-200 bg-white px-3 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100',
+        'h-12 w-full rounded-xl border border-zinc-200 bg-white px-3 text-base text-zinc-900 outline-none transition placeholder:text-zinc-400 focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-100',
         className,
       )}
       {...props}
     />
   )
 }
-

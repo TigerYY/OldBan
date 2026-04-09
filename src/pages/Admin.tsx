@@ -11,6 +11,8 @@ import AdminAccountsCard from '@/components/admin/AdminAccountsCard'
 import AdminLinksCard from '@/components/admin/AdminLinksCard'
 import AdminShareCard from '@/components/admin/AdminShareCard'
 import AdminStressCard from '@/components/admin/AdminStressCard'
+import AdminTelemetryCard from '@/components/admin/AdminTelemetryCard'
+import { track } from '@/utils/telemetry'
 
 export default function Admin() {
   const toast = useToastStore()
@@ -119,6 +121,7 @@ export default function Admin() {
     }
     setBusy(true)
     try {
+      track('admin_export_bundle')
       const db = await loadDb()
       const blob = await exportEncryptedBundle(passphrase, db)
       const url = URL.createObjectURL(blob)
@@ -140,6 +143,7 @@ export default function Admin() {
     }
     setBusy(true)
     try {
+      track('admin_import_bundle', { mode: args.mode })
       const incoming = await importEncryptedBundle(args.passphrase, args.file)
       if (args.mode === 'replace') {
         await saveDb(incoming)
@@ -182,6 +186,7 @@ export default function Admin() {
   async function runStress() {
     setBusy(true)
     try {
+      track('admin_stress_run')
       const start = performance.now()
       const current = await loadDb()
       const basePatients = current.patients.length
@@ -266,6 +271,7 @@ export default function Admin() {
       <AdminLinksCard busy={busy} patientOptions={patients} accounts={accounts} onCreate={doCreateLink} />
       <AdminShareCard busy={busy} onExport={doExport} onImport={doImport} />
       <AdminStressCard busy={busy} result={stressResult} onRun={runStress} />
+      <AdminTelemetryCard />
     </div>
   )
 }

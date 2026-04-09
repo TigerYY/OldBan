@@ -13,7 +13,8 @@
     "dev": "concurrently \"pnpm run client:dev\" \"pnpm run server:dev\"",
     "test": "vitest",
     "test:run": "vitest run",
-    "stress:10": "node scripts/stress_10_groups.mjs"
+    "stress:10": "node scripts/stress_10_groups.mjs",
+    "gen:xlsx": "node scripts/generate_care_template.mjs"
   },
   "dependencies": {
     "chart.js": "^4.4.1",
@@ -63,6 +64,7 @@
     "vite-plugin-pwa": "^0.21.0",
     "vite-plugin-trae-solo-badge": "^1.0.0",
     "vite-tsconfig-paths": "^5.1.4",
+    "exceljs": "^4.4.0",
     "vitest": "^2.1.8"
   },
   "pnpm": {

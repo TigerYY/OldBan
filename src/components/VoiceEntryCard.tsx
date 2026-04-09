@@ -11,6 +11,7 @@ import { metricMeta } from '@/utils/metrics'
 import { useAuthStore } from '@/stores/authStore'
 import { usePatientStore } from '@/stores/patientStore'
 import { addMeasurements } from '@/db/localDb'
+import { track } from '@/utils/telemetry'
 
 type BgPoint = Exclude<MetricCode, 'bp_systolic' | 'bp_diastolic' | 'hr'>
 
@@ -107,10 +108,13 @@ export default function VoiceEntryCard() {
 
     await addMeasurements(payload)
 
+    track('voice_submit', { kind, count: rows.length, supported })
+
     toast.push({ level: 'success', title: '已记录（语音）' })
   }
 
   function fillFromSpeech() {
+    track('voice_parse')
     const parsed = parseSpeech(transcript)
     if (parsed.kind === 'bp') {
       setKind('bp')
@@ -134,6 +138,7 @@ export default function VoiceEntryCard() {
     const rec = getRecognizer()
     if (!rec) {
       toast.push({ level: 'warning', title: '当前环境不支持语音识别', detail: '请改用手动录入' })
+      track('voice_start_unsupported')
       return
     }
     recognizerRef.current = rec
@@ -154,12 +159,14 @@ export default function VoiceEntryCard() {
     rec.onend = () => setRunning(false)
     setTranscript('')
     setRunning(true)
+    track('voice_start')
     rec.start()
   }
 
   function stop() {
     recognizerRef.current?.stop()
     setRunning(false)
+    track('voice_stop')
   }
 
   return (
@@ -167,7 +174,7 @@ export default function VoiceEntryCard() {
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
           <div className="text-base font-semibold text-zinc-900">语音录入</div>
-          <div className="mt-1 text-xs text-zinc-500">微信内置浏览器可能不支持，自动降级</div>
+          <div className="mt-1 text-sm text-zinc-600">微信内置浏览器可能不支持，自动降级</div>
         </div>
         <div className="flex gap-2">
           <Button size="sm" variant={kind === 'bp' ? 'primary' : 'ghost'} onClick={() => setKind('bp')}>
@@ -181,12 +188,12 @@ export default function VoiceEntryCard() {
 
       <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
         <div>
-          <div className="text-xs font-medium text-zinc-700">测量时间</div>
+          <div className="text-sm font-medium text-zinc-700">测量时间</div>
           <Input type="datetime-local" value={measuredAt} onChange={(e) => setMeasuredAt(e.target.value)} />
         </div>
 
         <div>
-          <div className="text-xs font-medium text-zinc-700">语音转写</div>
+          <div className="text-sm font-medium text-zinc-700">语音转写</div>
           <div className="mt-1 flex gap-2">
             <Button
               size="sm"
@@ -214,22 +221,22 @@ export default function VoiceEntryCard() {
         {kind === 'bp' ? (
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <div className="text-xs font-medium text-zinc-700">收缩压</div>
+              <div className="text-sm font-medium text-zinc-700">收缩压</div>
               <Input inputMode="numeric" value={sys} onChange={(e) => setSys(e.target.value)} />
             </div>
             <div>
-              <div className="text-xs font-medium text-zinc-700">舒张压</div>
+              <div className="text-sm font-medium text-zinc-700">舒张压</div>
               <Input inputMode="numeric" value={dia} onChange={(e) => setDia(e.target.value)} />
             </div>
             <div>
-              <div className="text-xs font-medium text-zinc-700">心率</div>
+              <div className="text-sm font-medium text-zinc-700">心率</div>
               <Input inputMode="numeric" value={hr} onChange={(e) => setHr(e.target.value)} />
             </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
             <div>
-              <div className="text-xs font-medium text-zinc-700">时点</div>
+              <div className="text-sm font-medium text-zinc-700">时点</div>
               <Select value={bgPoint} onChange={(e) => setBgPoint(e.target.value as BgPoint)}>
                 <option value="bg_fasting">空腹</option>
                 <option value="bg_post_breakfast_2h">早餐后2h</option>
@@ -239,7 +246,7 @@ export default function VoiceEntryCard() {
               </Select>
             </div>
             <div>
-              <div className="text-xs font-medium text-zinc-700">数值（mmol/L）</div>
+              <div className="text-sm font-medium text-zinc-700">数值（mmol/L）</div>
               <Input inputMode="decimal" value={bgValue} onChange={(e) => setBgValue(e.target.value)} />
             </div>
           </div>

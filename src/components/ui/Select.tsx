@@ -5,7 +5,7 @@ export default function Select({ className, children, ...props }: SelectHTMLAttr
   return (
     <select
       className={cn(
-        'h-11 w-full rounded-xl border border-zinc-200 bg-white px-3 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100',
+        'h-12 w-full rounded-xl border border-zinc-200 bg-white px-3 text-base text-zinc-900 outline-none transition focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-100',
         className,
       )}
       {...props}
@@ -14,4 +14,3 @@ export default function Select({ className, children, ...props }: SelectHTMLAttr
     </select>
   )
 }
-

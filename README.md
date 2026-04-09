@@ -40,6 +40,17 @@ pnpm run stress:10
 
 生成数据包文件后，可在管理页导入以验证导入链路与渲染性能。
 
+## Excel 模板（护理记录）
+
+仓库内提供基于 `监控表.csv` 生成的适老护理记录模板：
+- 文件：`templates/护理监测模板.xlsx`
+- 重新生成：
+
+```bash
+pnpm i
+pnpm run gen:xlsx
+```
+
 ## 文档
 
 - `docs/PRD_高龄糖尿病居家监测系统.md`

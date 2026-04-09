@@ -80,25 +80,45 @@ export default function Login() {
       <div className="mx-auto flex max-w-md flex-col gap-4 pt-10">
         <div className="text-center">
           <div className="text-2xl font-semibold text-zinc-900">高龄糖尿病居家监测</div>
-          <div className="mt-2 text-sm text-zinc-600">本地存储模式（可加密导入/导出共享）</div>
+          <div className="mt-2 text-base text-zinc-600">本地存储模式（可加密导入/导出共享）</div>
         </div>
 
         {needsBootstrap ? (
           <Card>
-            <div className="text-sm font-semibold text-zinc-900">首次初始化</div>
-            <div className="mt-2 text-xs text-zinc-500">创建一个管理员账号（用于管理患者、共享与权限）</div>
+            <div className="text-lg font-semibold text-zinc-900">首次初始化</div>
+            <div className="mt-2 text-sm text-zinc-600">创建一个管理员账号（用于管理患者、共享与权限）</div>
 
             <div className="mt-3">
-              <div className="text-xs font-medium text-zinc-700">管理员名称</div>
-              <Input value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+              <label className="text-sm font-medium text-zinc-700" htmlFor="bootstrap_name">
+                管理员名称
+              </label>
+              <Input id="bootstrap_name" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
             </div>
             <div className="mt-3">
-              <div className="text-xs font-medium text-zinc-700">PIN（至少4位）</div>
-              <Input inputMode="numeric" type="password" value={firstPin} onChange={(e) => setFirstPin(e.target.value)} />
+              <label className="text-sm font-medium text-zinc-700" htmlFor="bootstrap_pin">
+                PIN（至少4位）
+              </label>
+              <Input
+                id="bootstrap_pin"
+                inputMode="numeric"
+                autoComplete="new-password"
+                type="password"
+                value={firstPin}
+                onChange={(e) => setFirstPin(e.target.value)}
+              />
             </div>
             <div className="mt-3">
-              <div className="text-xs font-medium text-zinc-700">再次输入 PIN</div>
-              <Input inputMode="numeric" type="password" value={firstPin2} onChange={(e) => setFirstPin2(e.target.value)} />
+              <label className="text-sm font-medium text-zinc-700" htmlFor="bootstrap_pin2">
+                再次输入 PIN
+              </label>
+              <Input
+                id="bootstrap_pin2"
+                inputMode="numeric"
+                autoComplete="new-password"
+                type="password"
+                value={firstPin2}
+                onChange={(e) => setFirstPin2(e.target.value)}
+              />
             </div>
             <div className="mt-4">
               <Button className="w-full" onClick={() => void doBootstrap()} disabled={busy}>
@@ -108,10 +128,12 @@ export default function Login() {
           </Card>
         ) : (
           <Card>
-            <div className="text-sm font-semibold text-zinc-900">登录</div>
+            <div className="text-lg font-semibold text-zinc-900">登录</div>
             <div className="mt-3">
-              <div className="text-xs font-medium text-zinc-700">账号</div>
-              <Select value={selectedId} onChange={(e) => setSelectedId(e.target.value)}>
+              <label className="text-sm font-medium text-zinc-700" htmlFor="login_account">
+                账号
+              </label>
+              <Select id="login_account" value={selectedId} onChange={(e) => setSelectedId(e.target.value)}>
                 {accounts.map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.label}
@@ -120,8 +142,17 @@ export default function Login() {
               </Select>
             </div>
             <div className="mt-3">
-              <div className="text-xs font-medium text-zinc-700">PIN</div>
-              <Input inputMode="numeric" type="password" value={pin} onChange={(e) => setPin(e.target.value)} />
+              <label className="text-sm font-medium text-zinc-700" htmlFor="login_pin">
+                PIN
+              </label>
+              <Input
+                id="login_pin"
+                inputMode="numeric"
+                autoComplete="current-password"
+                type="password"
+                value={pin}
+                onChange={(e) => setPin(e.target.value)}
+              />
             </div>
 
             <div className="mt-4">
@@ -129,7 +160,7 @@ export default function Login() {
                 登录
               </Button>
             </div>
-            <div className="mt-3 text-xs text-zinc-500">提示：管理员可在“管理”页创建更多账号与患者绑定。</div>
+            <div className="mt-3 text-sm text-zinc-600">提示：管理员可在“管理”页创建更多账号与患者绑定。</div>
           </Card>
         )}
       </div>

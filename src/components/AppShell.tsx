@@ -7,6 +7,7 @@ import ToastViewport from '@/components/ToastViewport'
 import Button from '@/components/ui/Button'
 import Select from '@/components/ui/Select'
 import { Home, LineChart, FileText, Shield } from 'lucide-react'
+import { track } from '@/utils/telemetry'
 
 function NavItem({ to, label, icon: Icon }: { to: string; label: string; icon: typeof Home }) {
   return (
@@ -36,18 +37,21 @@ export default function AppShell() {
     void refresh()
   }, [role, account, refresh])
 
+  useEffect(() => {
+    track('page_view', { path: loc.pathname, role: role || 'unknown' })
+  }, [loc.pathname, role])
+
   const showAdmin = role === 'admin'
-  const isMobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 768px)').matches
 
   return (
     <div className="min-h-screen bg-zinc-50">
       <ToastViewport />
 
       <div className="mx-auto max-w-6xl px-4 py-4">
-        <div className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm md:flex-row md:items-center md:justify-between">
           <div>
-            <div className="text-lg font-semibold text-zinc-900">高龄糖尿病居家监测</div>
-            <div className="mt-1 text-xs text-zinc-500">
+            <div className="text-xl font-semibold text-zinc-900">高龄糖尿病居家监测</div>
+            <div className="mt-1 text-sm text-zinc-600">
               {account?.display_name || account?.id.slice(0, 8)} · {role || 'unknown'} ·{' '}
               {online ? '在线' : '离线（将暂存录入）'}
             </div>
@@ -55,8 +59,15 @@ export default function AppShell() {
 
           <div className="flex flex-col gap-2 md:flex-row md:items-center">
             {patients.length > 0 ? (
-              <div className="min-w-[220px]">
-                <Select value={patientId ?? ''} onChange={(e) => setPatientId(e.target.value)}>
+              <div className="min-w-[240px]">
+                <Select
+                  aria-label="当前患者"
+                  value={patientId ?? ''}
+                  onChange={(e) => {
+                    setPatientId(e.target.value)
+                    track('patient_select')
+                  }}
+                >
                   {patients.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.label}
@@ -65,9 +76,15 @@ export default function AppShell() {
                 </Select>
               </div>
             ) : role && role !== 'patient' ? (
-              <div className="text-xs text-zinc-500">未绑定患者，请在管理页绑定</div>
+              <div className="text-sm text-zinc-600">未绑定患者，请在管理页绑定</div>
             ) : null}
-            <Button variant="ghost" onClick={() => void signOut()}>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                track('sign_out')
+                void signOut()
+              }}
+            >
               退出
             </Button>
           </div>
@@ -90,57 +107,56 @@ export default function AppShell() {
           </div>
         </div>
 
-        {isMobile ? (
-          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200 bg-white">
-            <div className="mx-auto grid max-w-6xl grid-cols-4 px-2 py-2">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200 bg-white md:hidden">
+          <div className="mx-auto grid max-w-6xl grid-cols-4 px-2 py-2">
+            <NavLink
+              to="/"
+              end
+              className={({ isActive }) =>
+                ['flex flex-col items-center gap-1 rounded-xl px-2 py-2 text-sm', isActive ? 'text-blue-700' : 'text-zinc-700'].join(' ')
+              }
+            >
+              <Home className="h-5 w-5" />
+              首页
+            </NavLink>
+            <NavLink
+              to="/history"
+              className={({ isActive }) =>
+                ['flex flex-col items-center gap-1 rounded-xl px-2 py-2 text-sm', isActive ? 'text-blue-700' : 'text-zinc-700'].join(' ')
+              }
+            >
+              <LineChart className="h-5 w-5" />
+              历史
+            </NavLink>
+            <NavLink
+              to="/reports"
+              className={({ isActive }) =>
+                ['flex flex-col items-center gap-1 rounded-xl px-2 py-2 text-sm', isActive ? 'text-blue-700' : 'text-zinc-700'].join(' ')
+              }
+            >
+              <FileText className="h-5 w-5" />
+              报告
+            </NavLink>
+            {showAdmin ? (
               <NavLink
-                to="/"
-                end
+                to="/admin"
                 className={({ isActive }) =>
-                  ['flex flex-col items-center gap-1 rounded-xl px-2 py-2 text-xs', isActive ? 'text-blue-700' : 'text-zinc-600'].join(
+                  ['flex flex-col items-center gap-1 rounded-xl px-2 py-2 text-sm', isActive ? 'text-blue-700' : 'text-zinc-700'].join(
                     ' ',
                   )
                 }
               >
-                <Home className="h-4 w-4" />
-                首页
-              </NavLink>
-              <NavLink
-                to="/history"
-                className={({ isActive }) =>
-                  ['flex flex-col items-center gap-1 rounded-xl px-2 py-2 text-xs', isActive ? 'text-blue-700' : 'text-zinc-600'].join(
-                    ' ',
-                  )
-                }
-              >
-                <LineChart className="h-4 w-4" />
-                历史
-              </NavLink>
-              <NavLink
-                to="/reports"
-                className={({ isActive }) =>
-                  ['flex flex-col items-center gap-1 rounded-xl px-2 py-2 text-xs', isActive ? 'text-blue-700' : 'text-zinc-600'].join(
-                    ' ',
-                  )
-                }
-              >
-                <FileText className="h-4 w-4" />
-                报告
-              </NavLink>
-              <NavLink
-                to={showAdmin ? '/admin' : loc.pathname}
-                className={({ isActive }) =>
-                  ['flex flex-col items-center gap-1 rounded-xl px-2 py-2 text-xs', isActive ? 'text-blue-700' : 'text-zinc-300'].join(
-                    ' ',
-                  )
-                }
-              >
-                <Shield className="h-4 w-4" />
+                <Shield className="h-5 w-5" />
                 管理
               </NavLink>
-            </div>
+            ) : (
+              <div className="flex flex-col items-center gap-1 rounded-xl px-2 py-2 text-sm text-zinc-300" aria-disabled="true">
+                <Shield className="h-5 w-5" />
+                管理
+              </div>
+            )}
           </div>
-        ) : null}
+        </div>
       </div>
     </div>
   )

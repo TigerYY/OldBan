@@ -56,5 +56,17 @@ export default defineConfig({
         secure: false,
       }
     }
-  }
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          react: ['react', 'react-dom', 'react-router-dom', 'zustand'],
+          charts: ['chart.js', 'react-chartjs-2'],
+          files: ['xlsx', 'pdf-lib'],
+          pwa: ['workbox-window'],
+        },
+      },
+    },
+  },
 })
